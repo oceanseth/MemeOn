@@ -36,3 +36,22 @@ resource "aws_iam_role_policy" "lambda_vector_search" {
     ]
   })
 }
+
+# Mint gate classifier (api/src/mintGate.ts): small or tiny-dimension mints get a
+# one-word MEME/JUNK verdict from Nova Lite. CLI-applied 2026-12-20 to both
+# memeon-api-lambda-role and memeon-api-dev-lambda-role.
+resource "aws_iam_role_policy" "lambda_mint_classifier" {
+  name = "memeon-mint-classifier"
+  role = aws_iam_role.api_lambda.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["bedrock:InvokeModel"]
+        Resource = "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-lite-v1:0"
+      },
+    ]
+  })
+}
