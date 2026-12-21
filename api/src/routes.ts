@@ -17,7 +17,7 @@ import { humanize } from '@memeon/shared/humanize'
 import { memeValue, TIERS, tierFor, tierIndexFor } from '@memeon/shared/tiers'
 import type { Meme, Trade, TradeSide } from './types'
 import { SafeFetchError, assertPublicUrl, safeFetch } from './safeFetch'
-import { measureImageUrl } from './imageSize'
+import { checkMintArt } from './mintGate'
 
 // ---------- health ----------
 
@@ -306,11 +306,10 @@ authed('POST /api/memes', async (req) => {
           author: typeof rawSource.author === 'string' ? rawSource.author.slice(0, 100) : null,
         }
       : null
-  // intrinsic dims of the still, measured server-side (never trusted from the client);
-  // masonry wants them but a measuring failure must not fail the mint. The header
-  // parser reads png/gif/jpeg only, so webp memes measure their png twin instead
-  // (a first-frame render at intrinsic size — same dimensions).
-  const dims = await measureImageUrl(isWebp && ogImageUrl ? ogImageUrl : imageUrl)
+  // public https links to a real image only, and small files must pass a cheap
+  // is-it-a-meme check (mintGate.ts). Returns the still's intrinsic dims, measured
+  // server-side (never trusted from the client); webp memes measure their png twin.
+  const dims = await checkMintArt({ imageUrl, ogImageUrl, videoUrl })
   const meme: Meme = {
     id: randomUUID().slice(0, 12),
     title,
