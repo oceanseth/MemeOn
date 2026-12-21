@@ -24,7 +24,9 @@ export async function presignUpload(
       ContentLength: contentLength,
       CacheControl: 'public, max-age=31536000, immutable',
     }),
-    { expiresIn },
+    // sign content-type so the PUT must send the type we approved: unsigned, anyone
+    // could upload svg/html/text under a .png key (seen 2026-11-24)
+    { expiresIn, signableHeaders: new Set(['content-type']) },
   )
   return { uploadUrl, publicUrl: `${env.assetsBase}/${key}` }
 }
